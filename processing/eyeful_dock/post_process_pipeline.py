@@ -57,7 +57,10 @@ def run_post_process(dataset_name: str) -> None:
             json_files,
             capture_output=True,
         )
-        wb = validate_white_balance(result.stdout)
+        # `compute_whitebalance.py` prints progress to stdout, with the
+        # coefficients on the last line, e.g. "1.958372,1.000000,0.688548".
+        lines = [line for line in (result.stdout or "").splitlines() if line.strip()]
+        wb = validate_white_balance(lines[-1] if lines else None)
     else:
         print("No detection files found.")
         wb = "1.000000,1.000000,1.000000"
